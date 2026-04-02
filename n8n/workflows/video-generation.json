@@ -1,0 +1,62 @@
+{
+  "name": "TikTok Video Generation Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-generation",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.BACKEND_URL }}/api/v1/videos/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "title", "value": "={{ $json.title }}" },
+            { "name": "niche", "value": "={{ $json.niche }}" },
+            { "name": "tone", "value": "={{ $json.tone }}" },
+            { "name": "duration_seconds", "value": "={{ $json.duration_seconds }}" }
+          ]
+        }
+      },
+      "name": "Trigger Video Generation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "name": "Wait for Processing",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [750, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"completed\", \"video_id\": $json.video_id } }}"
+      },
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": { "main": [[{ "node": "Trigger Video Generation", "type": "main", "index": 0 }]] },
+    "Trigger Video Generation": { "main": [[{ "node": "Wait for Processing", "type": "main", "index": 0 }]] },
+    "Wait for Processing": { "main": [[{ "node": "Respond", "type": "main", "index": 0 }]] }
+  }
+}
