@@ -29,6 +29,10 @@ n8n-data/
 .DS_Store
 Thumbs.db
 
+# SQLite local dev DB
+*.db
+*.sqlite
+
 # Logs
 *.log
 logs/
